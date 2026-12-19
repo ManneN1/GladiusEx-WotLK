@@ -46,7 +46,7 @@ jobs:
         echo "FINAL_FOLDER=${FINAL_FOLDER}" >> $GITHUB_ENV
 
     - name: Checkout repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@v7.0.1
       with:
         ref: ${{ env.BRANCH }}
         submodules: recursive # Ensures submodules are checked out
