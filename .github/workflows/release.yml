@@ -1,9 +1,6 @@
 name: Release New Version
 
 on:
-  push:
-    tags:
-      - 'v*' # Trigger on new tags prefixed with 'v'
   workflow_dispatch:
     inputs:
       tag_name:
@@ -49,7 +46,7 @@ jobs:
         echo "FINAL_FOLDER=${FINAL_FOLDER}" >> $GITHUB_ENV
 
     - name: Checkout repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@v7.0.1
       with:
         ref: ${{ env.BRANCH }}
         submodules: recursive # Ensures submodules are checked out
