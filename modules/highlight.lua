@@ -61,6 +61,7 @@ local Highlight = GladiusEx:NewGladiusExModule("Highlight", {
 
 function Highlight:OnEnable()
     self:RegisterEvent("UNIT_TARGET")
+    self:RegisterEvent("UNIT_PET")
     self:RegisterEvent("PLAYER_FOCUS_CHANGED", "UNIT_TARGET")
     self:RegisterEvent("PLAYER_TARGET_CHANGED", "UNIT_TARGET")
     self:RegisterEvent("RAID_TARGET_UPDATE", "UNIT_TARGET")
@@ -74,11 +75,58 @@ end
 function Highlight:OnDisable()
     for unit in pairs(self.frame) do
         self.frame[unit]:SetAlpha(0)
+        if self.frame[unit].petBorder then self.frame[unit].petBorder:Hide() end
     end
 end
 
 function Highlight:GetFrames()
     return nil
+end
+
+-- Pet bars are indexed by owner. Their status bars carry the actual pet unit.
+function Highlight:UpdatePetHighlight(unit, targetGUID, focusGUID)
+    local frame = self.frame[unit]
+    local border = frame.petBorder
+    local pet = GladiusEx:GetModule("PetBar").frame[unit]
+    local db = self.db[unit]
+    local color
+    if pet and self:IsUnitEnabled(unit) and GladiusEx:IsModuleEnabled(unit, "PetBar") then
+        local guid = UnitGUID(pet.statusbar.unit)
+        if guid and db.highlightFocus and guid == focusGUID then
+            color = db.highlightFocusColor
+        end
+        if guid and db.highlightTarget and guid == targetGUID and
+            (not color or db.highlightTargetPriority > db.highlightFocusPriority) then
+            color = db.highlightTargetColor
+        end
+    end
+
+    if not color then
+        if border then border:Hide() end
+        return
+    end
+
+    if not border then
+        border = CreateFrame("Frame", nil, pet.parent)
+        frame.petBorder = border
+    end
+    local w = GladiusEx:AdjustPixels(border, db.highlightBorderWidth)
+    if border.edgeWidth ~= w then
+        border.edgeWidth = w
+        border:ClearAllPoints()
+        border:SetPoint("TOPLEFT", pet, "TOPLEFT", -w, w)
+        border:SetPoint("BOTTOMRIGHT", pet, "BOTTOMRIGHT", w, -w)
+        border:SetBackdrop({ edgeFile = "Interface\\ChatFrame\\ChatFrameBackground", edgeSize = w })
+    end
+    border:SetBackdropBorderColor(color.r, color.g, color.b, color.a)
+    border:Show()
+end
+
+function Highlight:UNIT_PET()
+    local targetGUID, focusGUID = UnitGUID("target"), UnitGUID("focus")
+    for unit in pairs(self.frame) do
+        self:UpdatePetHighlight(unit, targetGUID, focusGUID)
+    end
 end
 
 function Highlight:UNIT_TARGET(event, unit)
@@ -90,6 +138,7 @@ function Highlight:UNIT_TARGET(event, unit)
     for arenaUnit, frame in pairs(self.frame) do
         -- reset
         self:Reset(arenaUnit)
+        self:UpdatePetHighlight(arenaUnit, playerTargetGUID, focusGUID)
 
         if (targetGUID and UnitGUID(arenaUnit) == targetGUID and unit ~= "") then
             -- main assist
@@ -207,6 +256,7 @@ end
 function Highlight:Show(unit)
     -- show
     self.frame[unit]:Show()
+    self:UpdatePetHighlight(unit, UnitGUID("target"), UnitGUID("focus"))
 end
 
 function Highlight:Reset(unit)
@@ -216,6 +266,7 @@ function Highlight:Reset(unit)
     self.frame[unit].priority = -1
 
     -- hide border
+    if self.frame[unit].petBorder then self.frame[unit].petBorder:Hide() end
     self.frame[unit]:SetBackdropBorderColor(0, 0, 0, 0)
 end
 
