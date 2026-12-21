@@ -615,10 +615,172 @@ GladiusEx.Data.auraImmunities = {
 }
 
 -- K: This is used to assess whether a DR has (dynamically) reset early
--- WotLK: Leaving this empty for now, need to sit down and go through all the auras in DRList-1.0
--- There's some guidance available in LibAuras, but it doesn't account for things like
--- talents and most importantly combo points (Maim/Kidney Shot), so some extra care is needed
-GladiusEx.Data.auraDurations = { 
-  --[408] = 6,     -- Kidney Shot (varies)
-  --[22570] = 5,   -- Maim (varies)
+-- DRTracker:HasFullDurationAura treats an aura as undiminished when its duration is > fullDuration / 2.
+-- So each value MUST be the MAXIMUM possible undiminished duration on a player (counting talents, combo points and ranks):
+--   * too high -> some early resets are missed (same as having no entry)
+--   * too low  -> a half-duration (DR'd) aura can be mistaken for a full one, so never go below the real maximum
+-- Variable-duration spells (Kidney Shot, Maim, low ranks) are only detected when their duration > max / 2.
+-- Spells not listed here keep the old behaviour (no early reset detection).
+GladiusEx.Data.auraDurations = {
+    --[[ disorient ]]--
+    [49203] = 10, -- Hungering Cold
+    [6770]  = 10, -- Sap
+    [2070]  = 10, -- Sap
+    [11297] = 10, -- Sap
+    [51724] = 10, -- Sap
+    [1776]  = 5.5, -- Gouge (4 + Improved Gouge 1.5)
+    [51514] = 10, -- Hex
+    [118]   = 10, -- Polymorph
+    [12824] = 10, -- Polymorph
+    [12825] = 10, -- Polymorph
+    [12826] = 10, -- Polymorph
+    [28271] = 10, -- Polymorph: Turtle
+    [28272] = 10, -- Polymorph: Pig
+    [61025] = 10, -- Polymorph: Serpent
+    [61305] = 10, -- Polymorph: Black Cat
+    [61721] = 10, -- Polymorph: Rabbit
+    [61780] = 10, -- Polymorph: Turkey
+    [3355]  = 10, -- Freezing Trap
+    [14308] = 10, -- Freezing Trap
+    [14309] = 10, -- Freezing Trap
+    [60210] = 10, -- Freezing Arrow
+    [19386] = 6,  -- Wyvern Sting
+    [24132] = 6,  -- Wyvern Sting
+    [24133] = 6,  -- Wyvern Sting
+    [27068] = 6,  -- Wyvern Sting
+    [49011] = 6,  -- Wyvern Sting
+    [49012] = 6,  -- Wyvern Sting
+    [20066] = 6,  -- Repentance
+
+    --[[ fear ]]--
+    [2094]  = 10, -- Blind
+    [5782]  = 10, -- Fear
+    [6213]  = 10, -- Fear
+    [6215]  = 10, -- Fear
+    [6358]  = 10, -- Seduction
+    [5484]  = 8,  -- Howl of Terror
+    [17928] = 8,  -- Howl of Terror
+    [8122]  = 8,  -- Psychic Scream
+    [8124]  = 8,  -- Psychic Scream
+    [10888] = 8,  -- Psychic Scream
+    [10890] = 8,  -- Psychic Scream
+    [5246]  = 8,  -- Intimidating Shout
+    [20511] = 8,  -- Intimidating Shout
+
+    --[[ ctrlstun ]]--
+    [12809] = 5,  -- Concussion Blow
+    [46968] = 4,  -- Shockwave
+    [853]   = 6,  -- Hammer of Justice
+    [5588]  = 6,  -- Hammer of Justice
+    [5589]  = 6,  -- Hammer of Justice
+    [10308] = 6,  -- Hammer of Justice
+    [5211]  = 5,  -- Bash (4 + Brutal Impact 1)
+    [6798]  = 5,  -- Bash
+    [8983]  = 5,  -- Bash
+    [19577] = 3,  -- Intimidation
+    [24394] = 3,  -- Intimidation
+    [22570] = 5,  -- Maim (1 + 1 per combo point)
+    [49802] = 5,  -- Maim
+    [408]   = 6,  -- Kidney Shot (1 + 1 per combo point)
+    [8643]  = 6,  -- Kidney Shot
+    [20549] = 2,  -- War Stomp
+    [20252] = 3,  -- Intercept
+    [20253] = 3,  -- Intercept
+    [44572] = 5,  -- Deep Freeze
+    [30283] = 3,  -- Shadowfury
+    [30413] = 3,  -- Shadowfury
+    [30414] = 3,  -- Shadowfury
+    [2812]  = 3,  -- Holy Wrath
+    [47481] = 3,  -- Gnaw (Ghoul)
+    [30153] = 3,  -- Intercept (Felguard)
+    [30195] = 3,  -- Intercept (Felguard)
+    [30197] = 3,  -- Intercept (Felguard)
+    [47995] = 3,  -- Intercept (Felguard)
+
+    --[[ rndstun ]]--
+    [12355] = 2,  -- Impact
+    [39796] = 3,  -- Stoneclaw Stun
+    [12798] = 3,  -- Revenge Stun
+
+    --[[ cyclone ]]--
+    [33786] = 6,  -- Cyclone
+
+    --[[ silence ]]--
+    [1330]  = 3,  -- Garrote - Silence
+    [25046] = 2,  -- Arcane Torrent
+    [28730] = 2,  -- Arcane Torrent
+    [50613] = 2,  -- Arcane Torrent
+    [15487] = 5,  -- Silence
+    [34490] = 3,  -- Silencing Shot
+    [18425] = 2,  -- Improved Kick
+    [18469] = 2,  -- Improved Counterspell (rank 1)
+    [19244] = 3,  -- Spell Lock
+    [19647] = 3,  -- Spell Lock
+    [24259] = 3,  -- Spell Lock
+    [63529] = 3,  -- Shield of the Templar
+    [47476] = 5,  -- Strangulate
+    [49913] = 5,  -- Strangulate
+    [49914] = 5,  -- Strangulate
+    [49915] = 5,  -- Strangulate
+    [49916] = 5,  -- Strangulate
+    [18498] = 3,  -- Gag Order
+
+    --[[ disarm ]]--
+    [676]   = 10, -- Disarm
+    [51722] = 10, -- Dismantle
+    [53359] = 10, -- Chimera Shot - Scorpid
+    [64058] = 10, -- Psychic Horror (disarm)
+
+    --[[ horror ]]--
+    [6789]  = 3,  -- Death Coil
+    [17925] = 3,  -- Death Coil
+    [17926] = 3,  -- Death Coil
+    [27223] = 3,  -- Death Coil
+    [47859] = 3,  -- Death Coil
+    [47860] = 3,  -- Death Coil
+    [64044] = 3,  -- Psychic Horror
+
+    --[[ scatter ]]--
+    [19503] = 4,  -- Scatter Shot
+    [31661] = 5,  -- Dragon's Breath
+    [33041] = 5,  -- Dragon's Breath
+    [33042] = 5,  -- Dragon's Breath
+    [33043] = 5,  -- Dragon's Breath
+    [42949] = 5,  -- Dragon's Breath
+    [42950] = 5,  -- Dragon's Breath
+
+    --[[ cheapshot ]]--
+    [1833]  = 4,  -- Cheap Shot
+    [9005]  = 3,  -- Pounce
+    [9823]  = 3,  -- Pounce
+    [9827]  = 3,  -- Pounce
+    [27006] = 3,  -- Pounce
+    [49803] = 3,  -- Pounce
+
+    --[[ sleep ]]--
+    [2637]  = 10, -- Hibernate
+    [18657] = 10, -- Hibernate
+    [18658] = 10, -- Hibernate
+
+    --[[ ctrlroot ]]--
+    [122]   = 8,  -- Frost Nova
+    [865]   = 8,  -- Frost Nova
+    [6131]  = 8,  -- Frost Nova
+    [10230] = 8,  -- Frost Nova
+    [27088] = 8,  -- Frost Nova
+    [42917] = 8,  -- Frost Nova
+    [33395] = 5,  -- Freeze (Water Elemental) (verify)
+    [339]   = 10, -- Entangling Roots
+    [1062]  = 10, -- Entangling Roots
+    [5195]  = 10, -- Entangling Roots
+    [5196]  = 10, -- Entangling Roots
+    [9852]  = 10, -- Entangling Roots
+    [9853]  = 10, -- Entangling Roots
+    [26989] = 10, -- Entangling Roots
+    [53308] = 10, -- Entangling Roots
+
+    --[[ rndroot ]]--
+    [23694] = 5,  -- Improved Hamstring
+    [12494] = 5,  -- Frostbite
+    [55080] = 8,  -- Shattered Barrier
 }
