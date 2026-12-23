@@ -14,6 +14,10 @@ on:
         description: 'Whether the release should be a draft'
         required: false
         default: 'false' # Default: Not a draft
+      prerelease:
+        description: 'Whether the release should be a prerelease'
+        required: false
+        default: 'false' # Default: Stable release
 
 env:
   PROJECT_NAME: "GladiusEx" # Change this to your project folder name in the .zip
@@ -127,18 +131,18 @@ jobs:
 
     - name: Create GitHub release with zip and notes file
       run: |
+        RELEASE_FLAGS=()
         if [ "${{ github.event.inputs.draft }}" == "true" ]; then
-          gh release create "${{ env.TAG }}" \
-            --title "${{ env.PROJECT_NAME }}-${{ env.TAG }}" \
-            --notes-file release-notes.txt \
-            --draft \
-            "${{ env.PROJECT_NAME }}-${{ env.TAG }}.zip"
-        else
-          gh release create "${{ env.TAG }}" \
-            --title "${{ env.PROJECT_NAME }}-${{ env.TAG }}" \
-            --notes-file release-notes.txt \
-            "${{ env.PROJECT_NAME }}-${{ env.TAG }}.zip"
+          RELEASE_FLAGS+=(--draft)
         fi
+        if [ "${{ github.event.inputs.prerelease }}" == "true" ]; then
+          RELEASE_FLAGS+=(--prerelease)
+        fi
+        gh release create "${{ env.TAG }}" \
+          --title "${{ env.PROJECT_NAME }}-${{ env.TAG }}" \
+          --notes-file release-notes.txt \
+          "${RELEASE_FLAGS[@]}" \
+          "${{ env.PROJECT_NAME }}-${{ env.TAG }}.zip"
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
