@@ -630,7 +630,8 @@ GladiusEx.Data.auraDurationModifiers = {
 -- Compare Wrath tooltips with LibAuraInfo-1.0/spellIdData.lua. Long CC
 -- uses 3.3.5 PvP caps (10 s normally, 6 for Wyvern, Repentance, Banish).
 -- Use the longest legal cast for variable durations: a half-DR cast must
--- never exceed half this value. Kidney Shot and Maim are intentionally omitted.
+-- never exceed half this value. Short Kidney Shot and Maim casts at or below
+-- half the maximum do not trigger early-reset detection.
 -- Zero means no timed aura on this ID. Do not use it as a reset threshold.
 GladiusEx.Data.auraDurations = {
     -- incapacitate
@@ -669,7 +670,7 @@ GladiusEx.Data.auraDurations = {
     [9485] = 10,    -- Shackle Undead (Rank 2)
     [10955] = 10,   -- Shackle Undead (Rank 3)
     [51514] = 10,   -- Hex
-    [13327] = 10,   -- Reckless Charge (assumed PvP cap)
+    [13327] = 10,   -- Reckless Charge (Item)
     [4064] = 1,     -- Rough Copper Bomb (Item)
     [4065] = 1,     -- Large Copper Bomb (Item)
     [4066] = 2,     -- Small Bronze Bomb (Item)
@@ -689,10 +690,13 @@ GladiusEx.Data.auraDurations = {
     [54466] = 3,    -- Saronite Grenade (Item)
 
     -- stun
-    [91800] = 3,    -- Gnaw (later ID, Wrath uses 47481)
     [5211] = 3,     -- Bash R1: 2 + up to 1 (Brutal Impact)
     [6798] = 4,     -- Bash R2: 3 + up to 1
     [8983] = 5,     -- Bash R3: 4 + up to 1
+    [22570] = 5,    -- Maim (Rank 1): 1 second per combo point
+    [49802] = 5,    -- Maim (Rank 2): 1 second per combo point
+    [408] = 6,      -- Kidney Shot (Rank 1): 1 + 1 per combo point
+    [8643] = 6,     -- Kidney Shot (Rank 2): 1 + 1 per combo point
     [24394] = 3,    -- Intimidation
     [50519] = 2,    -- Sonic Blast (Pet Rank 1)
     [53564] = 2,    -- Sonic Blast (Pet Rank 2)
@@ -724,12 +728,12 @@ GladiusEx.Data.auraDurations = {
     [47847] = 3,    -- Shadowfury (Rank 5)
     [12809] = 5,    -- Concussion Blow
     [60995] = 3,    -- Demon Charge
-    [30153] = 3,    -- Intercept (Felguard Rank 1) (inferred from other ranks)
+    [30153] = 3,    -- Intercept (Felguard Rank 1)
     [30195] = 3,    -- Intercept (Felguard Rank 2)
     [30197] = 3,    -- Intercept (Felguard Rank 3)
-    [47995] = 3,    -- Intercept (Felguard Rank 4) (inferred from other ranks)
+    [47995] = 3,    -- Intercept (Felguard Rank 4)
     [20253] = 3,    -- Intercept Stun (Rank 1)
-    [20614] = 3,    -- Intercept Stun (Rank 2) (inferred from other ranks)
+    [20614] = 3,    -- Intercept Stun (Rank 2)
     [20615] = 3,    -- Intercept Stun (Rank 3)
     [25273] = 3,    -- Intercept Stun (Rank 4)
     [25274] = 3,    -- Intercept Stun (Rank 5)
@@ -737,7 +741,7 @@ GladiusEx.Data.auraDurations = {
     [20549] = 2,    -- War Stomp (Racial)
 
     -- random stun
-    [16922] = 3,    -- Starfire Stun (legacy, inferred)
+    [16922] = 3,    -- Starfire Stun (legacy)
     [28445] = 3,    -- Improved Concussive Shot
     [12355] = 2,    -- Impact
     [20170] = 2,    -- Seal of Justice Stun
@@ -825,8 +829,7 @@ GladiusEx.Data.auraDurations = {
     [1330] = 3,     -- Garrote - Silence
     [18425] = 2,    -- Silenced - Improved Kick
     [24259] = 3,    -- Spell Lock
-    [43523] = 5,    -- Unstable Affliction 1
-    [31117] = 5,    -- Unstable Affliction 2 (TODO: not sure which ID is correct)
+    [31117] = 5,    -- Unstable Affliction dispel silence
     [18498] = 3,    -- Silenced - Gag Order (Shield Slam)
     [74347] = 3,    -- Silenced - Gag Order (Heroic Throw)
     [50613] = 2,    -- Arcane Torrent (Racial, Runic Power)
@@ -844,7 +847,7 @@ GladiusEx.Data.auraDurations = {
 
     -- opener stun
     [9005] = 4,     -- Pounce R1: 3 + up to 1 (Brutal Impact, all ranks)
-    [9823] = 4,     -- Pounce (Rank 2) (inferred from other ranks)
+    [9823] = 4,     -- Pounce (Rank 2)
     [9827] = 4,     -- Pounce (Rank 3)
     [27006] = 4,    -- Pounce (Rank 4)
     [49803] = 4,    -- Pounce (Rank 5)
@@ -885,8 +888,8 @@ GladiusEx.Data.auraDurations = {
     [7922] = 1.5,   -- Charge Stun
 
     -- mind control
-    [13181] = 10,   -- Gnomish Mind Control Cap (assumed PvP cap)
-    [67799] = 0,    -- Mind Amplification Dish: dummy cast, outcome varies
+    [13181] = 10,   -- Gnomish Mind Control Cap (Item)
+    [67799] = 0,    -- Mind Amplification Dish dummy cast
 
     -- Additional IDs in the bundled DRData-1.0
     [53477] = 3,    -- Taunt
