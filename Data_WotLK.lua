@@ -614,11 +614,316 @@ GladiusEx.Data.auraImmunities = {
     [19746] = true, -- Concentration Aura (Pala aura - only works on targets which also have Aura Mastery)
 }
 
--- K: This is used to assess whether a DR has (dynamically) reset early
--- WotLK: Leaving this empty for now, need to sit down and go through all the auras in DRList-1.0
--- There's some guidance available in LibAuras, but it doesn't account for things like
--- talents and most importantly combo points (Maim/Kidney Shot), so some extra care is needed
-GladiusEx.Data.auraDurations = { 
-  --[408] = 6,     -- Kidney Shot (varies)
-  --[22570] = 5,   -- Maim (varies)
+-- Target class -> debuff dispel type -> active buff ID -> duration multiplier.
+-- Only list mutually exclusive buffs here. The first matching buff wins.
+GladiusEx.Data.auraDurationModifiers = {
+    MAGE = {
+        Magic = {
+            [43023] = 0.5, -- Mage Armor (Rank 5)
+            [43024] = 0.5, -- Mage Armor (Rank 6)
+        },
+    },
+}
+
+-- Full first-application PvP durations in seconds, before target reductions.
+-- DRList-1.0 Spells.lua (Wrath, revision 82) plus bundled DRData-1.0.
+-- Compare Wrath tooltips with LibAuraInfo-1.0/spellIdData.lua. Long CC
+-- uses 3.3.5 PvP caps (10 s normally, 6 for Wyvern, Repentance, Banish).
+-- Use the longest legal cast for variable durations: a half-DR cast must
+-- never exceed half this value. Short Kidney Shot and Maim casts at or below
+-- half the maximum do not trigger early-reset detection.
+-- Zero means no timed aura on this ID. Do not use it as a reset threshold.
+GladiusEx.Data.auraDurations = {
+    -- incapacitate
+    [49203] = 10,   -- Hungering Cold
+    [2637] = 10,    -- Hibernate (Rank 1)
+    [18657] = 10,   -- Hibernate (Rank 2)
+    [18658] = 10,   -- Hibernate (Rank 3)
+    [60210] = 10,   -- Freezing Arrow Effect (Rank 1)
+    [3355] = 10,    -- Freezing Trap Effect (Rank 1)
+    [14308] = 10,   -- Freezing Trap Effect (Rank 2)
+    [14309] = 10,   -- Freezing Trap Effect (Rank 3)
+    [19386] = 6,    -- Wyvern Sting (Rank 1)
+    [24132] = 6,    -- Wyvern Sting (Rank 2)
+    [24133] = 6,    -- Wyvern Sting (Rank 3)
+    [27068] = 6,    -- Wyvern Sting (Rank 4)
+    [49011] = 6,    -- Wyvern Sting (Rank 5)
+    [49012] = 6,    -- Wyvern Sting (Rank 6)
+    [118] = 10,     -- Polymorph (Rank 1)
+    [12824] = 10,   -- Polymorph (Rank 2)
+    [12825] = 10,   -- Polymorph (Rank 3)
+    [12826] = 10,   -- Polymorph (Rank 4)
+    [28271] = 10,   -- Polymorph: Turtle
+    [28272] = 10,   -- Polymorph: Pig
+    [61721] = 10,   -- Polymorph: Rabbit
+    [61780] = 10,   -- Polymorph: Turkey
+    [61305] = 10,   -- Polymorph: Black Cat
+    [20066] = 6,    -- Repentance
+    [1776] = 5.5,   -- Gouge: 4 + up to 1.5 (Improved Gouge)
+    [6770] = 10,    -- Sap (Rank 1)
+    [2070] = 10,    -- Sap (Rank 2)
+    [11297] = 10,   -- Sap (Rank 3)
+    [51724] = 10,   -- Sap (Rank 4)
+    [710] = 6,      -- Banish (Rank 1)
+    [18647] = 6,    -- Banish (Rank 2)
+    [9484] = 10,    -- Shackle Undead (Rank 1)
+    [9485] = 10,    -- Shackle Undead (Rank 2)
+    [10955] = 10,   -- Shackle Undead (Rank 3)
+    [51514] = 10,   -- Hex
+    [13327] = 10,   -- Reckless Charge (Item)
+    [4064] = 1,     -- Rough Copper Bomb (Item)
+    [4065] = 1,     -- Large Copper Bomb (Item)
+    [4066] = 2,     -- Small Bronze Bomb (Item)
+    [4067] = 2,     -- Big Bronze Bomb (Item)
+    [4068] = 3,     -- Iron Grenade (Item)
+    [12421] = 2,    -- Mithril Frag Bomb (Item)
+    [4069] = 3,     -- Big Iron Bomb (Item)
+    [12562] = 5,    -- The Big One (Item)
+    [12543] = 3,    -- Hi-Explosive Bomb (Item)
+    [19769] = 3,    -- Thorium Grenade (Item)
+    [19784] = 4,    -- Dark Iron Bomb (Item)
+    [30216] = 3,    -- Fel Iron Bomb (Item)
+    [30461] = 5,    -- The Bigger One (Item)
+    [30217] = 3,    -- Adamantite Grenade (Item)
+    [67769] = 3,    -- Cobalt Frag Bomb (Item)
+    [67890] = 3,    -- Cobalt Frag Bomb (Item, Frag Belt)
+    [54466] = 3,    -- Saronite Grenade (Item)
+
+    -- stun
+    [5211] = 3,     -- Bash R1: 2 + up to 1 (Brutal Impact)
+    [6798] = 4,     -- Bash R2: 3 + up to 1
+    [8983] = 5,     -- Bash R3: 4 + up to 1
+    [22570] = 5,    -- Maim (Rank 1): 1 second per combo point
+    [49802] = 5,    -- Maim (Rank 2): 1 second per combo point
+    [408] = 6,      -- Kidney Shot (Rank 1): 1 + 1 per combo point
+    [8643] = 6,     -- Kidney Shot (Rank 2): 1 + 1 per combo point
+    [24394] = 3,    -- Intimidation
+    [50519] = 2,    -- Sonic Blast (Pet Rank 1)
+    [53564] = 2,    -- Sonic Blast (Pet Rank 2)
+    [53565] = 2,    -- Sonic Blast (Pet Rank 3)
+    [53566] = 2,    -- Sonic Blast (Pet Rank 4)
+    [53567] = 2,    -- Sonic Blast (Pet Rank 5)
+    [53568] = 2,    -- Sonic Blast (Pet Rank 6)
+    [50518] = 2,    -- Ravage (Pet Rank 1)
+    [53558] = 2,    -- Ravage (Pet Rank 2)
+    [53559] = 2,    -- Ravage (Pet Rank 3)
+    [53560] = 2,    -- Ravage (Pet Rank 4)
+    [53561] = 2,    -- Ravage (Pet Rank 5)
+    [53562] = 2,    -- Ravage (Pet Rank 6)
+    [44572] = 5,    -- Deep Freeze
+    [853] = 3,      -- Hammer of Justice (Rank 1)
+    [5588] = 4,     -- Hammer of Justice (Rank 2)
+    [5589] = 5,     -- Hammer of Justice (Rank 3)
+    [10308] = 6,    -- Hammer of Justice (Rank 4)
+    [2812] = 3,     -- Holy Wrath (Rank 1)
+    [10318] = 3,    -- Holy Wrath (Rank 2)
+    [27139] = 3,    -- Holy Wrath (Rank 3)
+    [48816] = 3,    -- Holy Wrath (Rank 4)
+    [48817] = 3,    -- Holy Wrath (Rank 5)
+    [58861] = 2,    -- Bash (Spirit Wolves)
+    [30283] = 3,    -- Shadowfury (Rank 1)
+    [30413] = 3,    -- Shadowfury (Rank 2)
+    [30414] = 3,    -- Shadowfury (Rank 3)
+    [47846] = 3,    -- Shadowfury (Rank 4)
+    [47847] = 3,    -- Shadowfury (Rank 5)
+    [12809] = 5,    -- Concussion Blow
+    [60995] = 3,    -- Demon Charge
+    [30153] = 3,    -- Intercept (Felguard Rank 1)
+    [30195] = 3,    -- Intercept (Felguard Rank 2)
+    [30197] = 3,    -- Intercept (Felguard Rank 3)
+    [47995] = 3,    -- Intercept (Felguard Rank 4)
+    [20253] = 3,    -- Intercept Stun (Rank 1)
+    [20614] = 3,    -- Intercept Stun (Rank 2)
+    [20615] = 3,    -- Intercept Stun (Rank 3)
+    [25273] = 3,    -- Intercept Stun (Rank 4)
+    [25274] = 3,    -- Intercept Stun (Rank 5)
+    [46968] = 4,    -- Shockwave
+    [20549] = 2,    -- War Stomp (Racial)
+
+    -- random stun
+    [16922] = 3,    -- Starfire Stun (legacy)
+    [28445] = 3,    -- Improved Concussive Shot
+    [12355] = 2,    -- Impact
+    [20170] = 2,    -- Seal of Justice Stun
+    [39796] = 3,    -- Stoneclaw Stun (LibAuraInfo)
+    [12798] = 3,    -- Revenge Stun
+    [5530] = 0,     -- Rage proc in Wrath, no stun aura
+    [15283] = 8,    -- Stunning Blow (Weapon Proc)
+    [56] = 3,       -- Stun (Weapon Proc)
+    [34510] = 4,    -- Stormherald/Deep Thunder (Weapon Proc)
+
+    -- fear
+    [1513] = 10,    -- Scare Beast (Rank 1)
+    [14326] = 10,   -- Scare Beast (Rank 2)
+    [14327] = 10,   -- Scare Beast (Rank 3)
+    [10326] = 10,   -- Turn Evil
+    [8122] = 10,    -- Psychic Scream R1: 8 + 2 with glyph (all ranks)
+    [8124] = 10,    -- Psychic Scream (Rank 2)
+    [10888] = 10,   -- Psychic Scream (Rank 3)
+    [10890] = 10,   -- Psychic Scream (Rank 4)
+    [2094] = 10,    -- Blind
+    [5782] = 10,    -- Fear (Rank 1)
+    [6213] = 10,    -- Fear (Rank 2)
+    [6215] = 10,    -- Fear (Rank 3)
+    [6358] = 10,    -- Seduction (Succubus)
+    [5484] = 6,     -- Howl of Terror (Rank 1)
+    [17928] = 8,    -- Howl of Terror (Rank 2)
+    [5246] = 8,     -- Intimidating Shout
+    [5134] = 10,    -- Flash Bomb Fear (Item)
+
+    -- root
+    [339] = 10,     -- Entangling Roots (Rank 1)
+    [1062] = 10,    -- Entangling Roots (Rank 2)
+    [5195] = 10,    -- Entangling Roots (Rank 3)
+    [5196] = 10,    -- Entangling Roots (Rank 4)
+    [9852] = 10,    -- Entangling Roots (Rank 5)
+    [9853] = 10,    -- Entangling Roots (Rank 6)
+    [26989] = 10,   -- Entangling Roots (Rank 7)
+    [53308] = 10,   -- Entangling Roots (Rank 8)
+    [65857] = 10,   -- Entangling Roots (alternate ID)
+    [19975] = 10,   -- Entangling Roots (Rank 1)
+    [19974] = 10,   -- Entangling Roots (Rank 2)
+    [19973] = 10,   -- Entangling Roots (Rank 3)
+    [19972] = 10,   -- Entangling Roots (Rank 4)
+    [19971] = 10,   -- Entangling Roots (Rank 5)
+    [19970] = 10,   -- Entangling Roots (Rank 6)
+    [27010] = 10,   -- Entangling Roots (Rank 7)
+    [53313] = 10,   -- Entangling Roots (Rank 8)
+    [66070] = 10,   -- Entangling Roots (alternate ID)
+    [50245] = 4,    -- Pin (Rank 1)
+    [53544] = 4,    -- Pin (Rank 2)
+    [53545] = 4,    -- Pin (Rank 3)
+    [53546] = 4,    -- Pin (Rank 4)
+    [53547] = 4,    -- Pin (Rank 5)
+    [53548] = 4,    -- Pin (Rank 6)
+    [33395] = 8,    -- Freeze (Water Elemental, 8 s per Wrath tooltip)
+    [122] = 8,      -- Frost Nova (Rank 1)
+    [865] = 8,      -- Frost Nova (Rank 2)
+    [6131] = 8,     -- Frost Nova (Rank 3)
+    [10230] = 8,    -- Frost Nova (Rank 4)
+    [27088] = 8,    -- Frost Nova (Rank 5)
+    [42917] = 8,    -- Frost Nova (Rank 6)
+    [64695] = 5,    -- Earthgrab
+    [63685] = 5,    -- Freeze (Frost Shock)
+    [39965] = 5,    -- Frost Grenade (Item)
+    [55536] = 3,    -- Frostweave Net (Item)
+
+    -- random root
+    [47168] = 6,    -- Improved Wing Clip
+    [12494] = 5,    -- Frostbite
+    [55080] = 8,    -- Shattered Barrier
+    [58373] = 5,    -- Glyph of Hamstring
+    [23694] = 5,    -- Improved Hamstring
+    [19185] = 2,    -- Entrapment (Rank 1)
+    [64803] = 3,    -- Entrapment (Rank 2)
+
+    -- Disarms use the normal DR timer only.
+
+    -- silence
+    [47476] = 5,    -- Strangulate
+    [34490] = 3,    -- Silencing Shot
+    [18469] = 2,    -- Silenced - Improved Counterspell (Rank 1)
+    [55021] = 4,    -- Silenced - Improved Counterspell (Rank 2)
+    [63529] = 3,    -- Silenced - Shield of the Templar
+    [15487] = 5,    -- Silence
+    [1330] = 3,     -- Garrote - Silence
+    [18425] = 2,    -- Silenced - Improved Kick
+    [24259] = 3,    -- Spell Lock
+    [31117] = 5,    -- Unstable Affliction dispel silence
+    [18498] = 3,    -- Silenced - Gag Order (Shield Slam)
+    [74347] = 3,    -- Silenced - Gag Order (Heroic Throw)
+    [50613] = 2,    -- Arcane Torrent (Racial, Runic Power)
+    [28730] = 2,    -- Arcane Torrent (Racial, Mana)
+    [25046] = 2,    -- Arcane Torrent (Racial, Energy)
+
+    -- horror
+    [64044] = 3,    -- Psychic Horror
+    [6789] = 3.5,   -- Death Coil R1: 3 + 0.5 with glyph (all ranks)
+    [17925] = 3.5,  -- Death Coil (Rank 2)
+    [17926] = 3.5,  -- Death Coil (Rank 3)
+    [27223] = 3.5,  -- Death Coil (Rank 4)
+    [47859] = 3.5,  -- Death Coil (Rank 5)
+    [47860] = 3.5,  -- Death Coil (Rank 6)
+
+    -- opener stun
+    [9005] = 4,     -- Pounce R1: 3 + up to 1 (Brutal Impact, all ranks)
+    [9823] = 4,     -- Pounce (Rank 2)
+    [9827] = 4,     -- Pounce (Rank 3)
+    [27006] = 4,    -- Pounce (Rank 4)
+    [49803] = 4,    -- Pounce (Rank 5)
+    [1833] = 4,     -- Cheap Shot
+
+    -- scatter
+    [19503] = 4,    -- Scatter Shot
+    [31661] = 5,    -- Dragon's Breath (Rank 1)
+    [33041] = 5,    -- Dragon's Breath (Rank 2)
+    [33042] = 5,    -- Dragon's Breath (Rank 3)
+    [33043] = 5,    -- Dragon's Breath (Rank 4)
+    [42949] = 5,    -- Dragon's Breath (Rank 5)
+    [42950] = 5,    -- Dragon's Breath (Rank 6)
+
+    -- taunt
+    [56222] = 3,    -- Dark Command
+    [51399] = 3,    -- Death Grip (Taunt Effect)
+    [6795] = 3,     -- Growl (Druid)
+    [20736] = 6,    -- Distracting Shot
+    [62124] = 3,    -- Hand of Reckoning
+    [355] = 3,      -- Taunt
+
+    -- cyclone
+    [33786] = 6,    -- Cyclone
+
+    -- counterattack
+    [19306] = 5,    -- Counterattack 1
+    [20909] = 5,    -- Counterattack 2
+    [20910] = 5,    -- Counterattack 3
+    [27067] = 5,    -- Counterattack 4
+    [48998] = 5,    -- Counterattack 5
+    [48999] = 5,    -- Counterattack 6
+
+    -- mind control
+    [605] = 10,     -- Mind Control
+
+    -- charge
+    [7922] = 1.5,   -- Charge Stun
+
+    -- mind control
+    [13181] = 10,   -- Gnomish Mind Control Cap (Item)
+    [67799] = 0,    -- Mind Amplification Dish dummy cast
+
+    -- Additional IDs in the bundled DRData-1.0
+    [53477] = 3,    -- Taunt
+    [694] = 6,      -- Mocking Blow
+    [31790] = 3,    -- Righteous Defense
+    [1161] = 6,     -- Challenging Shout
+    [5209] = 6,     -- Challenging Roar
+    [49560] = 3,    -- Death Grip
+    [59671] = 6,    -- Challenging Howl
+    [36213] = 0,    -- Angered Earth: threat effect, no timed aura
+    [61025] = 10,   -- Polymorph: Serpent
+    [53588] = 2,    -- Nether Shock: triggered effect 62347
+    [53589] = 2,    -- Nether Shock: triggered effect 62347
+    [62347] = 2,    -- Nether Shock
+    [19244] = 3,    -- Spell Lock R1: silence, not school lockout
+    [19647] = 3,    -- Spell Lock R2: silence, not school lockout
+    [49913] = 5,    -- Strangulate
+    [49914] = 5,    -- Strangulate
+    [49915] = 5,    -- Strangulate
+    [49916] = 5,    -- Strangulate
+    [20511] = 8,    -- Intimidating Shout
+    [19577] = 3,    -- Intimidation: triggered stun 24394, not pet buff
+    [20252] = 3,    -- Intercept: triggered stun 20253
+    [22703] = 2,    -- Inferno Effect
+    [47481] = 3,    -- Gnaw (Wrath ghoul)
+    [8377] = 4,     -- Earthgrab
+    [31983] = 8,    -- Earthgrab
+    [4167] = 4,     -- Web
+    [54706] = 4,    -- Venom Web Spray
+    [55505] = 4,    -- Venom Web Spray
+    [55506] = 4,    -- Venom Web Spray
+    [55507] = 4,    -- Venom Web Spray
+    [55508] = 4,    -- Venom Web Spray
+    [55509] = 4,    -- Venom Web Spray
+    [37506] = 4,    -- Scatter Shot compatibility alias for 19503
+    [64804] = 4,    -- Entrapment R3
 }

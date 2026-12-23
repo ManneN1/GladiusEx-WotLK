@@ -13,6 +13,7 @@ local GetTime, GetSpellTexture, UnitGUID = GetTime, GetSpellTexture, UnitGUID
 local Spectate = GladiusEx:GetModule("Spectate", true)
 
 local UnitAura = Spectate and Spectate.UnitAura or UnitAura
+local UnitClass = Spectate and Spectate.UnitClass or UnitClass
 local GetUnitIdByGUID = Spectate and function(guid) return Spectate:GetUnitIdByGUID(guid) end or function(guid) return GladiusEx:GetUnitIdByGUID(guid) end
 
 local defaults = {
@@ -326,25 +327,48 @@ function DRTracker:ClearData(cGUID, spellID, destGUID)
     end
 end
 
+function DRTracker:GetAdjustedAuraDuration(unit, dispelType, fullDuration)
+    local modifiers = GladiusEx.Data.auraDurationModifiers
+    if not modifiers or not dispelType then return fullDuration end
+
+    local _, class = UnitClass(unit)
+    local classModifiers = modifiers[class]
+    local buffs = classModifiers and classModifiers[dispelType]
+    if not buffs then return fullDuration end
+
+    local i = 1
+    while true do
+        local name, _, _, _, _, _, _, _, _, _, id, _, isFake = UnitAura(unit, i, "HELPFUL")
+        if not name then break end
+        if not isFake and buffs[id] then
+            return fullDuration * buffs[id]
+        end
+        i = i + 1
+    end
+    return fullDuration
+end
+
 function DRTracker:HasFullDurationAura(unit, cGUID, spellID)
     local fullDuration = GladiusEx.Data.auraDurations[spellID]
     
-    if fullDuration then
+    if fullDuration and fullDuration > 0 then
         local srcUnit = GladiusEx:GetUnitIdByGUID(cGUID)
 
-        for i=1, 40 do
-            local name, _, _, _, _, duration, _, unitCaster, _, _, sSpellID, srcGUID = UnitAura(unit, i, "HARMFUL")
+        local i = 1
+        while true do
+            local name, _, _, _, dispelType, duration, _, unitCaster, _, _, sSpellID, srcGUID, isFake = UnitAura(unit, i, "HARMFUL")
             if not name then break end
-            if sSpellID == spellID then
+            -- Spectator estimates from LibAuraInfo cannot prove that DR reset.
+            if sSpellID == spellID and not isFake and type(duration) == "number" then
                 if ((not srcGUID or (type(srcGUID) == "string" and srcGUID == cGUID)) or ((not unitCaster and not srcUnit) or (unitCaster and srcUnit and unitCaster == srcUnit))) then
-                    -- Some classes/races have CC duration reduction effects, thus we have to check if it's at least longer than 50% of fullDuration
-                    -- which would imply it's possibly reduced by effects - but at least not DRd (which would be less than or equal to 50%)
-                    -- Note: No class/race/comp combo has the possibility to reduce a CC more than than 50%
-                    if duration == fullDuration or duration > (fullDuration / 2) then
+                    local adjustedDuration = self:GetAdjustedAuraDuration(unit, dispelType, fullDuration)
+                    -- Exactly half of the adjusted maximum is still ambiguous.
+                    if duration > adjustedDuration / 2 and duration <= adjustedDuration then
                         return true
                     end
                 end
             end
+            i = i + 1
         end
     end
 end
